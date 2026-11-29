@@ -736,12 +736,38 @@ var writerRoot = writerVisualWindow.Content as DockPanel
 var writerRibbon = writerRoot.Children.OfType<Border>()
     .FirstOrDefault(item => item.Name == "WriterRibbon")
     ?? throw new Exception("Falta o Ribbon do Writer.");
-var writerTabs = writerRibbon.Child as TabControl
+var writerToolbarLayout = writerRibbon.Child as DockPanel
+    ?? throw new Exception("A toolbar moderna não contém o layout de ações rápidas.");
+var writerQuickAccess = writerToolbarLayout.Children.OfType<StackPanel>()
+    .FirstOrDefault(item => item.Name == "WriterQuickAccess");
+if (writerQuickAccess is null)
+{
+    var quickRow = writerToolbarLayout.Children.OfType<DockPanel>().FirstOrDefault()
+        ?? throw new Exception("A toolbar não contém a barra de ações rápidas.");
+    writerQuickAccess = quickRow.Children.OfType<StackPanel>().FirstOrDefault(item =>
+        item.Name == "WriterQuickAccess");
+}
+if (writerQuickAccess?.Children.OfType<Button>().Count() != 3)
+    throw new Exception("A toolbar moderna requer Novo, Abrir e Guardar nas ações rápidas.");
+var writerTabs = writerToolbarLayout.Children.OfType<TabControl>().SingleOrDefault()
     ?? throw new Exception("O Ribbon não contém separadores.");
 if (writerTabs.Items.Count != 3 ||
     writerTabs.Items.OfType<TabItem>().Select(tab => tab.Header?.ToString())
         .SequenceEqual(new[] { "Ficheiro", "Base", "Ver" }) == false)
     throw new Exception("Os separadores Ficheiro, Base e Ver não estão disponíveis.");
+
+var homeRibbon = writerTabs.Items.OfType<TabItem>().Single(tab => tab.Header?.ToString() == "Base");
+var homeToolbar = homeRibbon.Content as WrapPanel
+    ?? throw new Exception("O separador Base não contém grupos de comandos.");
+if (!homeToolbar.Children.OfType<Border>().Any() ||
+    !homeToolbar.Children.OfType<Border>().SelectMany(group =>
+        (group.Child as StackPanel)?.Children.OfType<StackPanel>() ?? [])
+        .SelectMany(row => row.Children.OfType<TextBox>())
+        .Any(input => input.Name == "WriterFindText"))
+    throw new Exception("Faltam grupos ou o comando Localizar da toolbar.");
+if (typeof(WriterWindow).GetMethod("FindNext",
+        BindingFlags.NonPublic | BindingFlags.Instance) is null)
+    throw new Exception("A pesquisa na toolbar não está ligada ao editor.");
 
 var writerScroll = writerRoot.Children.OfType<ScrollViewer>().Single();
 if (writerScroll.HorizontalScrollBarVisibility != ScrollBarVisibility.Auto ||
