@@ -7,9 +7,6 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ProEdit.Word.Avalonia" Version="0.1.0" />
-    <PackageReference Include="ProEdit.Word.Editor" Version="0.1.0" />
-    <PackageReference Include="ProEdit.OpenXml" Version="0.1.0" />
     <ProjectReference Include="../../src/Vcc.Office.Writer/Vcc.Office.Writer.csproj" />
   </ItemGroup>
 </Project>
