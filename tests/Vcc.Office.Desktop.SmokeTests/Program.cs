@@ -749,12 +749,21 @@ if (writerQuickAccess is null)
 }
 if (writerQuickAccess?.Children.OfType<Button>().Count() != 3)
     throw new Exception("A toolbar moderna requer Novo, Abrir e Guardar nas ações rápidas.");
+var compactQuickRow = writerToolbarLayout.Children.OfType<DockPanel>().SingleOrDefault()
+    ?? throw new Exception("A barra de acesso rápido está em falta.");
+if (compactQuickRow.Name != "WriterQuickRow" || compactQuickRow.Height > 44 ||
+    writerQuickAccess.Children.OfType<Button>().Any(button => button.MinHeight > 36))
+    throw new Exception("A toolbar rápida ocupa altura excessiva.");
 var writerTabs = writerToolbarLayout.Children.OfType<TabControl>().SingleOrDefault()
     ?? throw new Exception("O Ribbon não contém separadores.");
 if (writerTabs.Items.Count != 3 ||
     writerTabs.Items.OfType<TabItem>().Select(tab => tab.Header?.ToString())
         .SequenceEqual(new[] { "Ficheiro", "Base", "Ver" }) == false)
     throw new Exception("Os separadores Ficheiro, Base e Ver não estão disponíveis.");
+if (writerTabs.Items.OfType<TabItem>().Any(tab =>
+    tab.Foreground is not Avalonia.Media.SolidColorBrush brush ||
+    brush.Color != Avalonia.Media.Color.Parse("#243A58")))
+    throw new Exception("Os separadores devem utilizar texto escuro e legível.");
 
 var homeRibbon = writerTabs.Items.OfType<TabItem>().Single(tab => tab.Header?.ToString() == "Base");
 var homeToolbar = homeRibbon.Content as WrapPanel
@@ -801,6 +810,10 @@ if (writerTopRuler.Name != "WriterTopRuler" ||
 // Attach the window to the headless visual tree before simulating user editing.
 // Avalonia TextBox notifications can be deferred until the control is attached.
 writerVisualWindow.Show();
+writerEditor.ApplyTemplate();
+if (writerEditor.Background?.ToString() != Avalonia.Media.Brushes.White.ToString() ||
+    writerEditor.CaretBrush?.ToString() != Avalonia.Media.Brushes.Black.ToString())
+    throw new Exception("O editor deve manter papel branco e cursor escuro.");
 writerEditor.Text = "Primeira página de teste";
 if (writerEditor.Text != "Primeira página de teste" || writerVisualWindow.Title?.Contains('*') != true)
     throw new Exception("A folha do Writer não permite editar e sinalizar alterações.");
