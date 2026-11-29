@@ -7,12 +7,11 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
-    <PackageReference Include="ProEdit.Word.Avalonia" Version="0.1.0" />
-    <PackageReference Include="ProEdit.Word.Editor" Version="0.1.0" />
-    <PackageReference Include="ProEdit.OpenXml" Version="0.1.0" />
     <!-- Pin fixed transitive dependencies while ProEdit 0.1.0 is integrated. -->
     <PackageReference Include="OpenMcdf" Version="3.1.4" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <!-- Pinned VCC_ProEdit source prepared by scripts/prepare-proedit.py. -->
+    <ProjectReference Include="../../external/VCC_ProEdit/src/ProEdit.Word.Avalonia/ProEdit.Word.Avalonia.csproj" />
     <ProjectReference Include="../Vcc.Office.CoreShell/Vcc.Office.CoreShell.csproj" />
     <ProjectReference Include="../Vcc.Office.Plugin.Abstractions/Vcc.Office.Plugin.Abstractions.csproj" />
   </ItemGroup>
