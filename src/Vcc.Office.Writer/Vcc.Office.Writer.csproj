@@ -7,6 +7,9 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="ProEdit.Word.Avalonia" Version="0.1.0" />
+    <PackageReference Include="ProEdit.Word.Editor" Version="0.1.0" />
+    <PackageReference Include="ProEdit.OpenXml" Version="0.1.0" />
     <ProjectReference Include="../Vcc.Office.CoreShell/Vcc.Office.CoreShell.csproj" />
     <ProjectReference Include="../Vcc.Office.Plugin.Abstractions/Vcc.Office.Plugin.Abstractions.csproj" />
   </ItemGroup>
