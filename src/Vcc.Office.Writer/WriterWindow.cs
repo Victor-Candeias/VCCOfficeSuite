@@ -159,71 +159,214 @@ public sealed class WriterWindow : Window
 
     private static IBrush Brush(string hex) => new SolidColorBrush(Color.Parse(hex));
 
+    // The toolbar is owned by the Writer DLL, not the Launcher.
+    // Rich-text controls will be enabled only when the editing engine supports round-trip formatting.
     private Control BuildRibbon()
     {
-        var file = new WrapPanel 
-        { 
-            Margin = new Thickness(14, 11),
+        var quickActions = new StackPanel
+        {
+            Name = "WriterQuickAccess",
+            Orientation = Orientation.Horizontal,
+            Spacing = 5,
+            VerticalAlignment = VerticalAlignment.Center
         };
+        quickActions.Children.Add(ToolCommand("＋", "Novo", () => _ = NewAsync(), "Criar um documento"));
+        quickActions.Children.Add(ToolCommand("⌑", "Abrir", () => _ = OpenAsync(), "Abrir TXT ou DOCX"));
+        quickActions.Children.Add(ToolCommand("▣", "Guardar", () => _ = SaveAsync(), "Guardar o documento"));
 
-        file.Children.Add(Action("Novo", () => _ = NewAsync()));
-        file.Children.Add(Action("Abrir TXT / DOCX", () => _ = OpenAsync()));
-        file.Children.Add(Action("Guardar", () => _ = SaveAsync()));
-        file.Children.Add(Action("Guardar como", () => _ = SaveAsAsync()));
-        file.Children.Add(Action("Exportar DOCX", () => _ = ExportDocxAsync()));
-
-        var home = new WrapPanel 
-        { 
-            Margin = new Thickness(14, 11) 
+        var title = new TextBlock
+        {
+            Text = "VCC Writer",
+            FontSize = 16,
+            FontWeight = FontWeight.SemiBold,
+            Foreground = Brush("#183154"),
+            VerticalAlignment = VerticalAlignment.Center,
+            Margin = new Thickness(16, 0, 0, 0)
         };
+        var quickRow = new DockPanel { LastChildFill = true, Margin = new Thickness(15, 8, 15, 4) };
+        DockPanel.SetDock(quickActions, Dock.Right);
+        quickRow.Children.Add(quickActions);
+        quickRow.Children.Add(title);
 
-        home.Children.Add(Action("Selecionar tudo", () => _editor.SelectAll()));
-        home.Children.Add(Action("A−", () => ChangeTextSize(-1)));
-        home.Children.Add(Action("A+", () => ChangeTextSize(1)));
+        var file = new WrapPanel { Margin = new Thickness(12, 9), Orientation = Orientation.Horizontal };
+        file.Children.Add(ToolGroup("DOCUMENTO",
+            ToolCommand("＋", "Novo", () => _ = NewAsync(), "Criar documento"),
+            ToolCommand("⌑", "Abrir", () => _ = OpenAsync(), "Importar TXT ou DOCX"),
+            ToolCommand("▣", "Guardar", () => _ = SaveAsync(), "Guardar TXT"),
+            ToolCommand("▤", "Guardar como", () => _ = SaveAsAsync(), "Guardar noutro ficheiro")));
+        file.Children.Add(ToolGroup("EXPORTAR",
+            ToolCommand("⇩", "Exportar DOCX", () => _ = ExportDocxAsync(),
+                "Exportação DOCX de texto simples; não preserva formatação avançada")));
 
+        var home = new WrapPanel { Margin = new Thickness(12, 9), Orientation = Orientation.Horizontal };
+        home.Children.Add(ToolGroup("EDIÇÃO",
+            ToolCommand("▣", "Selecionar tudo", () => { _editor.SelectAll(); _editor.Focus(); },
+                "Selecionar todo o texto")));
+        home.Children.Add(ToolGroup("TIPOGRAFIA",
+            ToolCommand("A−", "Diminuir", () => ChangeTextSize(-1),
+                "Reduzir tamanho de visualização"),
+            ToolCommand("A+", "Aumentar", () => ChangeTextSize(1),
+                "Aumentar tamanho de visualização")));
+        var search = new TextBox
+        {
+            Name = "WriterFindText",
+            PlaceholderText = "Localizar no documento",
+            Width = 190,
+            MinHeight = 32,
+            CornerRadius = new CornerRadius(8),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        home.Children.Add(ToolGroup("LOCALIZAR",
+            search,
+            ToolCommand("⌕", "Seguinte", () => FindNext(search.Text),
+                "Localizar próxima ocorrência no documento")));
         home.Children.Add(new TextBlock
         {
-            Text = "Editor de texto simples  ·  formatação rica numa fase posterior",
+            Text = "Edição de texto simples · estilos ricos em desenvolvimento",
             Foreground = Brush("#59687D"),
+            FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(14, 0, 0, 8)
+            TextWrapping = TextWrapping.Wrap,
+            MaxWidth = 230,
+            Margin = new Thickness(9, 7)
         });
 
-        var view = new WrapPanel { Margin = new Thickness(14, 11) };
-        view.Children.Add(Action("Mostrar / ocultar réguas", ToggleRulers));
-        view.Children.Add(new TextBlock
+        var view = new WrapPanel { Margin = new Thickness(12, 9), Orientation = Orientation.Horizontal };
+        view.Children.Add(ToolGroup("PÁGINA",
+            ToolCommand("▤", "Réguas", ToggleRulers, "Mostrar ou ocultar réguas"),
+            ToolCommand("A−", "Zoom −", () => ChangeTextSize(-1), "Diminuir texto na pré-visualização"),
+            ToolCommand("A+", "Zoom +", () => ChangeTextSize(1), "Aumentar texto na pré-visualização")));
+        view.Children.Add(ToolGroup("FORMATO",
+            new TextBlock
+            {
+                Text = "A4 · 21 × 29,7 cm",
+                Foreground = Brush("#42536F"),
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(10, 6)
+            }));
+
+        var tabs = new TabControl
         {
-            Text = "Página A4  ·  Margens de 2 cm",
-            VerticalAlignment = VerticalAlignment.Center,
-            Margin = new Thickness(14, 0, 0, 8)
-        });
+            Name = "WriterRibbonTabs",
+            SelectedIndex = 1,
+            Items =
+            {
+                RibbonTab("Ficheiro", file),
+                RibbonTab("Base", home),
+                RibbonTab("Ver", view)
+            }
+        };
+
+        var layout = new DockPanel { LastChildFill = true };
+        DockPanel.SetDock(quickRow, Dock.Top);
+        layout.Children.Add(quickRow);
+        layout.Children.Add(tabs);
 
         return new Border
         {
             Name = "WriterRibbon",
-            Background = Brushes.White,
-            BorderBrush = Brush("#CDD5DF"),
+            Background = Brush("#F8FAFE"),
+            BorderBrush = Brush("#D9E2EF"),
             BorderThickness = new Thickness(0, 0, 0, 1),
-            Child = new TabControl
-            {
-                Name = "WriterRibbonTabs",
-                SelectedIndex = 1,
-                Items =
-                {
-                    RibbonTab("Ficheiro", file),
-                    RibbonTab("Base", home),
-                    RibbonTab("Ver", view)
-                }
-            }
+            Child = layout
         };
     }
 
-    private TabItem RibbonTab(string title, Control content) => new()
+    private static TabItem RibbonTab(string title, Control content) => new()
     {
         Header = title,
-        Content = content,
-        Foreground = Brushes.White,
+        Content = content
     };
+
+    private static Border ToolGroup(string title, params Control[] controls)
+    {
+        var commands = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            Spacing = 5,
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        foreach (var control in controls) commands.Children.Add(control);
+        var group = new StackPanel { Spacing = 6 };
+        group.Children.Add(commands);
+        group.Children.Add(new TextBlock
+        {
+            Text = title,
+            FontSize = 10,
+            FontWeight = FontWeight.SemiBold,
+            TextAlignment = TextAlignment.Center,
+            Foreground = Brush("#667994")
+        });
+        return new Border
+        {
+            Padding = new Thickness(9, 5),
+            Margin = new Thickness(0, 0, 9, 0),
+            BorderBrush = Brush("#DDE5EF"),
+            BorderThickness = new Thickness(0, 0, 1, 0),
+            Child = group
+        };
+    }
+
+    private static Button ToolCommand(string glyph, string label, Action command, string description)
+    {
+        var icon = new TextBlock
+        {
+            Text = glyph,
+            FontSize = 17,
+            FontWeight = FontWeight.SemiBold,
+            TextAlignment = TextAlignment.Center,
+            Foreground = Brush("#2157A0")
+        };
+        var caption = new TextBlock
+        {
+            Text = label,
+            FontSize = 11,
+            Foreground = Brush("#273953"),
+            HorizontalAlignment = HorizontalAlignment.Center
+        };
+        var content = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Center };
+        content.Children.Add(icon);
+        content.Children.Add(caption);
+        var button = new Button
+        {
+            Name = "WriterTool" + new string(label.Where(char.IsLetterOrDigit).ToArray()),
+            Content = content,
+            MinWidth = 68,
+            MinHeight = 61,
+            Padding = new Thickness(9, 6),
+            CornerRadius = new CornerRadius(9),
+            BorderThickness = new Thickness(1),
+            BorderBrush = Brush("#E0E7F2"),
+            Background = Brushes.White,
+            HorizontalContentAlignment = HorizontalAlignment.Center
+        };
+        ToolTip.SetTip(button, description);
+        button.Click += (_, _) => command();
+        return button;
+    }
+
+    private void FindNext(string? query)
+    {
+        if (string.IsNullOrWhiteSpace(query))
+        {
+            Status("Escreva o texto a localizar.");
+            return;
+        }
+        var text = _editor.Text ?? "";
+        var start = Math.Clamp(_editor.SelectionEnd, 0, text.Length);
+        var index = text.IndexOf(query, start, StringComparison.OrdinalIgnoreCase);
+        if (index < 0 && start > 0)
+            index = text.IndexOf(query, 0, StringComparison.OrdinalIgnoreCase);
+        if (index < 0)
+        {
+            Status("Texto não encontrado: " + query);
+            return;
+        }
+        _editor.SelectionStart = index;
+        _editor.SelectionEnd = index + query.Length;
+        _editor.Focus();
+        Status("Ocorrência encontrada.");
+    }
 
     private void ChangeTextSize(int delta)
     {
