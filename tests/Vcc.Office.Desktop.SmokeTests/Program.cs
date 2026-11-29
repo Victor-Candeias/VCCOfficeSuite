@@ -736,6 +736,29 @@ if (proEditWriter.Content?.GetType().FullName != "ProEdit.Word.Avalonia.WordEdit
     throw new Exception("O Writer não integrou o controlo nativo ProEdit.");
 proEditWriter.Close();
 
+// Exercise the actual isolated plugin, not the statically referenced Writer assembly.
+if (!pluginHost.TryCreateWindow("writer", null, out var runtimeWriter) || runtimeWriter is null)
+    throw new Exception("Writer plugin activation failed.");
+try
+{
+    runtimeWriter.Show();
+    var openRich = runtimeWriter.GetType().GetMethod("OpenRichEditor",
+        BindingFlags.NonPublic | BindingFlags.Instance)
+        ?? throw new Exception("Rich editor command missing.");
+    openRich.Invoke(runtimeWriter, null);
+    Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+    var richChild = runtimeWriter.OwnedWindows.SingleOrDefault(w =>
+        w.Content?.GetType().FullName == "ProEdit.Word.Avalonia.WordEditorControl");
+    if (richChild is null || !richChild.IsVisible)
+        throw new Exception("Rich editor did not open from the isolated Writer plugin.");
+    richChild.Close();
+}
+finally
+{
+    runtimeWriter.Close();
+}
+
+
 // Writer visual regression: keep Ribbon, A4 page, rulers and editable text intact.
 var writerVisualWindow = new WriterWindow();
 var writerRoot = writerVisualWindow.Content as DockPanel
