@@ -62,3 +62,6 @@ nunit-*.xml
 *.jks
 *.p12
 *.pfx
+
+# Pinned external VCC_ProEdit source (fetched during CI/build)
+/external/VCC_ProEdit/
