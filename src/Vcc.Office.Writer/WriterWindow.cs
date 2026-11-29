@@ -329,7 +329,6 @@ public sealed class WriterWindow : Window
         content.Children.Add(caption);
         var button = new Button
         {
-            Name = "WriterTool" + new string(label.Where(char.IsLetterOrDigit).ToArray()),
             Content = content,
             MinWidth = 68,
             MinHeight = 61,
