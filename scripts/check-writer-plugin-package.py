@@ -17,4 +17,8 @@ if (manifest.get("id"), manifest.get("assembly"), manifest.get("entryType"), man
     "writer", "Vcc.Office.Writer.dll", "Vcc.Office.Writer.WriterPlugin", 1
 ):
     raise SystemExit("Writer plugin manifest is invalid.")
+# VCC-Writer-02: the ProEdit DLLs belong to the Writer plugin, not to the Launcher.
+for dependency in ("ProEdit.Word.Avalonia.dll", "ProEdit.Word.Editor.dll", "ProEdit.OpenXml.dll"):
+    if not (plugin / dependency).is_file():
+        raise SystemExit(f"Writer ProEdit dependency missing: {dependency}")
 print(f"PASS Writer plugin distribution: {assembly_file}")
