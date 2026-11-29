@@ -729,6 +729,13 @@ if (!pluginHost.TryGet("data", out var dataPlugin) || dataPlugin is null ||
     throw new Exception("A DLL autónoma do Data não fornece interface e identidade.");
 dataPluginWindow!.Close();
 
+// VCC-Writer-02: the rich editor must instantiate as a real ProEdit control.
+var proEditWriter = new ProEditWriterWindow();
+if (proEditWriter.Content?.GetType().FullName != "ProEdit.Word.Avalonia.WordEditorControl" ||
+    proEditWriter.Icon is null)
+    throw new Exception("O Writer não integrou o controlo nativo ProEdit.");
+proEditWriter.Close();
+
 // Writer visual regression: keep Ribbon, A4 page, rulers and editable text intact.
 var writerVisualWindow = new WriterWindow();
 var writerRoot = writerVisualWindow.Content as DockPanel
