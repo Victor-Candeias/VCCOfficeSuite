@@ -86,8 +86,21 @@ public sealed class WriterWindow : Window
         _editor.FontSize = 16;
         _editor.Background = Brushes.White;
         _editor.Foreground = Brushes.Black;
+        _editor.CaretBrush = Brushes.Black;
+        _editor.SelectionBrush = Brush("#A9CEF8");
         _editor.BorderThickness = new Thickness(0);
         _editor.Padding = new Thickness(0);
+
+        // FluentTheme paints PART_BorderElement directly in :pointerover and :focus.
+        // A local value on that template part keeps the A4 paper white in every state.
+        _editor.TemplateApplied += (_, args) =>
+        {
+            if (args.NameScope.Find<Border>("PART_BorderElement") is { } background)
+            {
+                background.Background = Brushes.White;
+                background.BorderThickness = new Thickness(0);
+            }
+        };
 
         var page = new Border
         {
@@ -170,9 +183,9 @@ public sealed class WriterWindow : Window
             Spacing = 5,
             VerticalAlignment = VerticalAlignment.Center
         };
-        quickActions.Children.Add(ToolCommand("＋", "Novo", () => _ = NewAsync(), "Criar um documento"));
-        quickActions.Children.Add(ToolCommand("⌑", "Abrir", () => _ = OpenAsync(), "Abrir TXT ou DOCX"));
-        quickActions.Children.Add(ToolCommand("▣", "Guardar", () => _ = SaveAsync(), "Guardar o documento"));
+        quickActions.Children.Add(QuickCommand("＋", "Novo", () => _ = NewAsync(), "Criar um documento"));
+        quickActions.Children.Add(QuickCommand("⌑", "Abrir", () => _ = OpenAsync(), "Abrir TXT ou DOCX"));
+        quickActions.Children.Add(QuickCommand("▣", "Guardar", () => _ = SaveAsync(), "Guardar o documento"));
 
         var title = new TextBlock
         {
@@ -183,7 +196,13 @@ public sealed class WriterWindow : Window
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new Thickness(16, 0, 0, 0)
         };
-        var quickRow = new DockPanel { LastChildFill = true, Margin = new Thickness(15, 8, 15, 4) };
+        var quickRow = new DockPanel
+        {
+            Name = "WriterQuickRow",
+            LastChildFill = true,
+            Margin = new Thickness(15, 4, 15, 2),
+            Height = 40
+        };
         DockPanel.SetDock(quickActions, Dock.Right);
         quickRow.Children.Add(quickActions);
         quickRow.Children.Add(title);
@@ -249,6 +268,7 @@ public sealed class WriterWindow : Window
         {
             Name = "WriterRibbonTabs",
             SelectedIndex = 1,
+            Foreground = Brush("#243A58"),
             Items =
             {
                 RibbonTab("Ficheiro", file),
@@ -275,8 +295,34 @@ public sealed class WriterWindow : Window
     private static TabItem RibbonTab(string title, Control content) => new()
     {
         Header = title,
-        Content = content
+        Content = content,
+        Foreground = Brush("#243A58"),
+        Background = Brush("#F8FAFE")
     };
+
+    private static Button QuickCommand(string glyph, string label, Action callback, string tooltip)
+    {
+        var text = new TextBlock
+        {
+            Text = glyph + "  " + label,
+            FontSize = 12,
+            Foreground = Brush("#204F94"),
+            VerticalAlignment = VerticalAlignment.Center
+        };
+        var button = new Button
+        {
+            Content = text,
+            MinHeight = 30,
+            Padding = new Thickness(10, 4),
+            CornerRadius = new CornerRadius(7),
+            BorderBrush = Brush("#DEE6F1"),
+            BorderThickness = new Thickness(1),
+            Background = Brushes.White
+        };
+        ToolTip.SetTip(button, tooltip);
+        button.Click += (_, _) => callback();
+        return button;
+    }
 
     private static Border ToolGroup(string title, params Control[] controls)
     {
