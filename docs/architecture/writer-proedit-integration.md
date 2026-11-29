@@ -18,6 +18,18 @@ A VCC Writer integra o controlo `ProEdit.Word.Avalonia.WordEditorControl` 0.1.0 
 3. Empacotamento autónomo das bibliotecas ProEdit.
 4. Windows, Linux e macOS, testes existentes e CodeQL.
 
+## Bloqueio confirmado pela CI (29/11/2026)
+
+A execução [#46312230274](https://github.com/Victor-Candeias/VCCOfficeSuite/actions/runs/46312230274) **não passou o restore NuGet** ao introduzir `ProEdit.Word.Avalonia` 0.1.0:
+
+- `NU1101`: dependência transitiva `ProEdit.Collaboration.Editor` não está publicada em `nuget.org`.
+- `NU1902`: `OpenMcdf` 3.1.0 com avisos de segurança moderados.
+- `NU1902/NU1903`: `System.Security.Cryptography.Pkcs` 8.0.1 com avisos moderados/altos.
+
+**Decisão:** esta integração permanece em PR draft. Não desativar NuGetAudit, não suprimir vulnerabilidades e não fazer merge enquanto estes problemas não forem resolvidos por uma versão segura e restaurável do ProEdit ou por uma alternativa de fonte auditada. O `main` conserva o Writer legado operacional.
+
+Os testes de execução, edição e fidelidade DOCX **não foram executados**: a compilação foi bloqueada na fase anterior de restauro.
+
 ## Próxima etapa obrigatória antes da migração total
 
 Este incremento **não certifica** fidelidade integral de DOCX, Undo/Redo em todos os cenários ou todas as operações de ficheiro. Para substituir definitivamente o editor legado:
