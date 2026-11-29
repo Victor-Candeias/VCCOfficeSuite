@@ -27,7 +27,7 @@ public sealed class ProEditWriterWindow : Window
 
         // ProEdit's built-in ribbon uses theme keys from this own package.
         // Scope the include to this window; do not change Launcher-wide styles.
-        Styles.Add(new StyleInclude(null)
+        Styles.Add(new StyleInclude((Uri?)null)
         {
             Source = new Uri("avares://ProEdit.Ribbon.Avalonia/WordRibbonTheme.axaml")
         });
