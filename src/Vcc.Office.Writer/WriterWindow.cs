@@ -395,9 +395,25 @@ public sealed class WriterWindow : Window
 
     private void OpenRichEditor()
     {
-        var rich = new ProEditWriterWindow(Icon);
+        try
+        {
+            ShowRichEditor();
+            Status("Editor ProEdit aberto. A edição rica utiliza o seu próprio documento DOCX.");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Trace.TraceError("VCC Writer / ProEdit: {0}", ex);
+            Status("Não foi possível abrir o editor rico: " + ex.GetBaseException().Message);
+        }
+    }
+
+    private void ShowRichEditor(string? path = null)
+    {
+        // Avalonia resolves assembly-qualified resources through reflection.
+        // Keep resolution in the Writer plugin context during construction and Show.
+        using var scope = System.Runtime.Loader.AssemblyLoadContext.EnterContextualReflection(typeof(WriterWindow).Assembly);
+        var rich = new ProEditWriterWindow(Icon, filePath: path);
         rich.Show(this);
-        Status("Editor ProEdit aberto. A edição rica utiliza o seu próprio documento DOCX.");
     }
 
     private void FindNext(string? query)
@@ -626,8 +642,7 @@ public sealed class WriterWindow : Window
         {
             // Use the real ProEdit DOCX editor rather than flattening the document to text.
             // Never overwrite a DOCX with the legacy plain-text save path.
-            var rich = new ProEditWriterWindow(Icon, filePath: path);
-            rich.Show(this);
+            ShowRichEditor(path);
             Status("DOCX aberto no motor ProEdit; utilize Guardar no editor rico.");
             return;
         }
