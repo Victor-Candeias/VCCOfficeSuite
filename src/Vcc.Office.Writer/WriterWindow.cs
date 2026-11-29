@@ -221,6 +221,9 @@ public sealed class WriterWindow : Window
         home.Children.Add(ToolGroup("EDIÇÃO",
             ToolCommand("▣", "Selecionar tudo", () => { _editor.SelectAll(); _editor.Focus(); },
                 "Selecionar todo o texto")));
+        home.Children.Add(ToolGroup("MOTOR DE EDIÇÃO",
+            ToolCommand("W", "Editor rico", OpenRichEditor,
+                "Abrir o editor ProEdit com formatação e comandos DOCX próprios")));
         home.Children.Add(ToolGroup("TIPOGRAFIA",
             ToolCommand("A−", "Diminuir", () => ChangeTextSize(-1),
                 "Reduzir tamanho de visualização"),
@@ -388,6 +391,13 @@ public sealed class WriterWindow : Window
         ToolTip.SetTip(button, description);
         button.Click += (_, _) => command();
         return button;
+    }
+
+    private void OpenRichEditor()
+    {
+        var rich = new ProEditWriterWindow(Icon);
+        rich.Show(this);
+        Status("Editor ProEdit aberto. A edição rica utiliza o seu próprio documento DOCX.");
     }
 
     private void FindNext(string? query)
@@ -612,6 +622,15 @@ public sealed class WriterWindow : Window
         if (!ext.Equals(".txt", StringComparison.OrdinalIgnoreCase) &&
             !ext.Equals(".docx", StringComparison.OrdinalIgnoreCase))
             throw new NotSupportedException("Formato não suportado pelo Writer.");
+        if (ext.Equals(".docx", StringComparison.OrdinalIgnoreCase))
+        {
+            // Use the real ProEdit DOCX editor rather than flattening the document to text.
+            // Never overwrite a DOCX with the legacy plain-text save path.
+            var rich = new ProEditWriterWindow(Icon, filePath: path);
+            rich.Show(this);
+            Status("DOCX aberto no motor ProEdit; utilize Guardar no editor rico.");
+            return;
+        }
         var id = Guid.NewGuid().ToString("N");
         var title = Path.GetFileName(path);
         string text;
