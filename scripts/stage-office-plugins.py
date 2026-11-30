@@ -48,7 +48,7 @@ for manifest_path in manifests:
     # Avalonia and host contracts must retain one type identity from the host.
     for dependency in binary.parent.glob("*.dll"):
         if dependency.name == assembly or dependency.name.startswith("Avalonia.") or dependency.name in (
-            "Vcc.Office.Plugin.Abstractions.dll", "Vcc.Office.CoreShell.dll", "Vcc.Office.PluginHost.dll"
+            "Vcc.Office.Plugin.Abstractions.dll", "Vcc.Office.CoreShell.dll", "Vcc.Office.PluginHost.dll", "SkiaSharp.dll"
         ):
             continue
         shutil.copy2(dependency, output / dependency.name)

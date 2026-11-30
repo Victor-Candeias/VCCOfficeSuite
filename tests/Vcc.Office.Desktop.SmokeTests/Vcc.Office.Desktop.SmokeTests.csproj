@@ -20,7 +20,7 @@
     <MakeDir Directories="$(TargetDir)Plugins/Writer" />
     <ItemGroup>
       <WriterPrivateAssets Include="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/*.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/*.deps.json"
-        Exclude="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Avalonia*.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.CoreShell.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.Plugin.Abstractions.dll" />
+        Exclude="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Avalonia*.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.CoreShell.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.Plugin.Abstractions.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/SkiaSharp.dll" />
       <WriterRuntimeAssets Include="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/runtimes/**/*" />
     </ItemGroup>
     <Copy SourceFiles="@(WriterPrivateAssets)" DestinationFolder="$(TargetDir)Plugins/Writer" />

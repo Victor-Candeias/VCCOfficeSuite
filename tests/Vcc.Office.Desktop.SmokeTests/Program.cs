@@ -741,6 +741,11 @@ if (!pluginHost.TryCreateWindow("writer", null, out var runtimeWriter) || runtim
     throw new Exception("Writer plugin activation failed.");
 try
 {
+    var writerLoadContext = System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(runtimeWriter.GetType().Assembly)
+        ?? throw new Exception("Writer assembly load context missing.");
+    var sharedSkia = writerLoadContext.LoadFromAssemblyName(typeof(SkiaSharp.SKCanvas).Assembly.GetName());
+    if (!ReferenceEquals(sharedSkia, typeof(SkiaSharp.SKCanvas).Assembly))
+        throw new Exception("Writer and Avalonia must share the same SkiaSharp type identity.");
     runtimeWriter.Show();
     var openRich = runtimeWriter.GetType().GetMethod("OpenRichEditor",
         BindingFlags.NonPublic | BindingFlags.Instance)

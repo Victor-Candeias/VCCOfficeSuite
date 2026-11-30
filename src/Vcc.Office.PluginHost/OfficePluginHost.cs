@@ -240,6 +240,10 @@ public sealed class OfficePluginHost
             var assemblyName = name.Name ?? "";
             // Avalonia, the core state model and plugin interfaces are shared with the host.
             // They must never be loaded as duplicate type identities.
+            // Avalonia's ISkiaSharpApiLeaseFeature exposes SKCanvas across this boundary.
+            // A plugin-private SkiaSharp would have a different CLR type identity.
+            if (assemblyName is "SkiaSharp")
+                return Default.LoadFromAssemblyName(name);
             if (assemblyName.StartsWith("Avalonia", StringComparison.Ordinal) ||
                 assemblyName is "Vcc.Office.Plugin.Abstractions" or "Vcc.Office.CoreShell")
                 return null;
