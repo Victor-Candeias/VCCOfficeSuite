@@ -45,6 +45,16 @@ public sealed class ProEditWriterWindow : Window
             new ProEditWriterWindow(Icon, nextDocument);
         Content = _richEditor;
         WriterDiagnostics.Write("WordEditorControl constructed and assigned to window.");
+        var skia = typeof(SkiaSharp.SKCanvas).Assembly;
+        WriterDiagnostics.Write($"SkiaSharp={skia.FullName}; location={skia.Location}; context={System.Runtime.Loader.AssemblyLoadContext.GetLoadContext(skia)?.Name}");
+        LayoutUpdated += LogFirstLayout;
+    }
+
+    private void LogFirstLayout(object? sender, EventArgs e)
+    {
+        if (_richEditor.Bounds.Width <= 0 || _richEditor.Bounds.Height <= 0) return;
+        LayoutUpdated -= LogFirstLayout;
+        WriterDiagnostics.Write($"First editor layout; bounds={_richEditor.Bounds}; visible={_richEditor.IsVisible}");
     }
 
     public void OpenDocx(string path)
