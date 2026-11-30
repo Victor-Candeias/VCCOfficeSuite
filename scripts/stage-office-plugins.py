@@ -52,6 +52,10 @@ for manifest_path in manifests:
         ):
             continue
         shutil.copy2(dependency, output / dependency.name)
+    # Preserve RID-specific native and managed runtime assets used by plugin dependencies.
+    runtimes = binary.parent / "runtimes"
+    if runtimes.is_dir():
+        shutil.copytree(runtimes, output / "runtimes", dirs_exist_ok=True)
     print(f"Staged {plugin_id}: {output / assembly}")
 
 # VCC-0827: create independently installable ZIPs without new workflow artifacts.
