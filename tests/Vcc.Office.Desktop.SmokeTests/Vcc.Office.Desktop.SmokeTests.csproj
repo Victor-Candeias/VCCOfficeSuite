@@ -18,6 +18,13 @@
   <!-- The smoke runner has its own BaseDirectory; stage the same plugin as the actual launcher. -->
   <Target Name="StageWriterPluginForSmoke" AfterTargets="Build">
     <MakeDir Directories="$(TargetDir)Plugins/Writer" />
+    <ItemGroup>
+      <WriterPrivateAssets Include="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/*.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/*.deps.json"
+        Exclude="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Avalonia*.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.CoreShell.dll;$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.Plugin.Abstractions.dll" />
+      <WriterRuntimeAssets Include="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/runtimes/**/*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(WriterPrivateAssets)" DestinationFolder="$(TargetDir)Plugins/Writer" />
+    <Copy SourceFiles="@(WriterRuntimeAssets)" DestinationFiles="@(WriterRuntimeAssets->'$(TargetDir)Plugins/Writer/runtimes/%(RecursiveDir)%(Filename)%(Extension)')" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/bin/$(Configuration)/net10.0/Vcc.Office.Writer.dll" DestinationFolder="$(TargetDir)Plugins/Writer" />
     <Copy SourceFiles="$(MSBuildProjectDirectory)/../../src/Vcc.Office.Writer/plugin.json" DestinationFolder="$(TargetDir)Plugins/Writer" />
     <MakeDir Directories="$(TargetDir)Plugins/Sheets" />
