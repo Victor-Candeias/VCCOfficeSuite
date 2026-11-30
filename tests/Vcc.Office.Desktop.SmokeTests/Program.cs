@@ -751,6 +751,11 @@ try
         w.Content?.GetType().FullName == "ProEdit.Word.Avalonia.WordEditorControl");
     if (richChild is null || !richChild.IsVisible)
         throw new Exception("Rich editor did not open from the isolated Writer plugin.");
+    var diagnosticDirectory = Path.Combine(AppContext.BaseDirectory, "logs");
+    var diagnosticLogs = Directory.GetFiles(diagnosticDirectory, $"writer-proedit-{Environment.ProcessId}-*.log");
+    if (!diagnosticLogs.Any(path =>
+        File.ReadAllText(path).Contains("Window.Show completed", StringComparison.Ordinal)))
+        throw new Exception("Writer did not persist rich editor activation diagnostics.");
     richChild.Close();
 }
 finally
