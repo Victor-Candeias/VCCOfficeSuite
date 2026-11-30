@@ -402,18 +402,56 @@ public sealed class WriterWindow : Window
         }
         catch (Exception ex)
         {
-            System.Diagnostics.Trace.TraceError("VCC Writer / ProEdit: {0}", ex);
-            Status("Não foi possível abrir o editor rico: " + ex.GetBaseException().Message);
+            ReportRichEditorError(ex);
         }
+    }
+
+    private void ReportRichEditorError(Exception ex)
+    {
+        var logged = WriterDiagnostics.Write("ERROR: ProEdit activation failed.", ex);
+        Status("Não foi possível abrir o editor rico: " + ex.GetBaseException().Message);
+        var dialog = new Window
+        {
+            Title = "VCC Writer — Erro no editor rico",
+            Icon = Icon,
+            Width = 640,
+            Height = 310,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        var panel = new StackPanel { Margin = new Thickness(20), Spacing = 12 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = ex.GetBaseException().Message,
+            TextWrapping = TextWrapping.Wrap
+        });
+        panel.Children.Add(new TextBox
+        {
+            Text = (logged ? "Diagnóstico: " : "Não foi possível gravar o diagnóstico em: ") + WriterDiagnostics.LogPath,
+            IsReadOnly = true,
+            TextWrapping = TextWrapping.Wrap
+        });
+        var close = new Button { Content = "Fechar" };
+        close.Click += (_, _) => dialog.Close();
+        panel.Children.Add(close);
+        dialog.Content = new ScrollViewer { Content = panel };
+        dialog.Show(this);
     }
 
     private void ShowRichEditor(string? path = null)
     {
-        // Avalonia resolves assembly-qualified resources through reflection.
-        // Keep resolution in the Writer plugin context during construction and Show.
+        WriterDiagnostics.Write($"Activation requested (DOCX={path is not null}); OS={Environment.OSVersion}; architecture={System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture}; runtime={Environment.Version}; plugin={typeof(WriterWindow).Assembly.Location}");
         using var scope = System.Runtime.Loader.AssemblyLoadContext.EnterContextualReflection(typeof(WriterWindow).Assembly);
-        var rich = new ProEditWriterWindow(Icon, filePath: path);
+        WriterDiagnostics.Write("Constructing ProEditWriterWindow.");
+        var rich = new ProEditWriterWindow(Icon, filePath: path)
+        {
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        rich.Opened += (_, _) => WriterDiagnostics.Write($"Opened event; visible={rich.IsVisible}; bounds={rich.Bounds}");
+        rich.Closed += (_, _) => WriterDiagnostics.Write("ProEdit window closed.");
+        WriterDiagnostics.Write("Calling Window.Show.");
         rich.Show(this);
+        rich.Activate();
+        WriterDiagnostics.Write($"Window.Show completed; visible={rich.IsVisible}; active={rich.IsActive}; bounds={rich.Bounds}");
     }
 
     private void FindNext(string? query)
@@ -642,8 +680,16 @@ public sealed class WriterWindow : Window
         {
             // Use the real ProEdit DOCX editor rather than flattening the document to text.
             // Never overwrite a DOCX with the legacy plain-text save path.
-            ShowRichEditor(path);
-            Status("DOCX aberto no motor ProEdit; utilize Guardar no editor rico.");
+            try
+            {
+                ShowRichEditor(path);
+                Status("DOCX aberto no motor ProEdit; utilize Guardar no editor rico.");
+            }
+            catch (Exception ex)
+            {
+                ReportRichEditorError(ex);
+                throw;
+            }
             return;
         }
         var id = Guid.NewGuid().ToString("N");

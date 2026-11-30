@@ -27,11 +27,13 @@ public sealed class ProEditWriterWindow : Window
 
         // ProEdit's built-in ribbon uses theme keys from this own package.
         // Scope the include to this window; do not change Launcher-wide styles.
+        WriterDiagnostics.Write("Loading ProEdit ribbon resources.");
         Styles.Add(new StyleInclude((Uri?)null)
         {
             Source = new Uri("avares://ProEdit.Ribbon.Avalonia/WordRibbonTheme.axaml")
         });
 
+        WriterDiagnostics.Write("Constructing WordEditorControl.");
         _richEditor = new WordEditorControl(document, filePath)
         {
             Name = "VccWriterProEdit",
@@ -42,6 +44,7 @@ public sealed class ProEditWriterWindow : Window
         _richEditor.WindowFactory = nextDocument =>
             new ProEditWriterWindow(Icon, nextDocument);
         Content = _richEditor;
+        WriterDiagnostics.Write("WordEditorControl constructed and assigned to window.");
     }
 
     public void OpenDocx(string path)
